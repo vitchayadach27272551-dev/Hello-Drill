@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DrillBand Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500&display=swap');
+
+:root {
+  --bg:#0a0c10; --surface:#111520; --panel:#161b26; --panel2:#1c2233;
+  --border:#2a3040; --border2:#3a4560;
+  --accent:#00e5ff; --accent2:#ff5722; --accent3:#76ff03; --accent4:#ffd600;
+  --text:#e0e8f0; --dim:#6b7a90; --dim2:#4a5570;
+  --tp:#ff4444; --hn:#ff9900; --tbn:#ffee00; --eu:#00e5ff; --tu:#cc44ff;
+  --r:3px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;user-select:none;}
+
+/* ═══ TOPBAR ═══ */
+#topbar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:19px;color:var(--accent);letter-spacing:2px;white-space:nowrap;}
+.logo span{color:var(--accent2);}
+.sep{width:1px;height:24px;background:var(--border);}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:.8px;padding:4px 11px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;border-radius:var(--r);transition:all .12s;white-space:nowrap;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.active,.btn:active{border-color:var(--accent);color:var(--accent);background:#00e5ff15;}
+.btn.red:hover{border-color:var(--accent2);color:var(--accent2);}
+.btn.green{border-color:#76ff0360;color:var(--accent3);}
+.btn.green:hover{background:#76ff0315;}
+.btn.yellow{border-color:#ffd60060;color:var(--accent4);}
+.badge{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);background:var(--bg);padding:3px 9px;border-radius:var(--r);border:1px solid var(--border);}
+#mode-tabs{display:flex;gap:2px;background:var(--bg);padding:2px;border-radius:var(--r);border:1px solid var(--border);}
+.mode-tab{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:2px;cursor:pointer;color:var(--dim);transition:all .12s;}
+.mode-tab.active{background:var(--accent);color:var(--bg);}
+
+/* ═══ MAIN ═══ */
+#main{display:flex;flex:1;overflow:hidden;}
+
+/* ═══ LEFT PANEL ═══ */
+#left-panel{width:185px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.ptitle{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:9px;letter-spacing:2px;color:var(--dim);padding:9px 11px 4px;text-transform:uppercase;}
+.tbtn{display:flex;align-items:center;gap:7px;padding:6px 11px;cursor:pointer;border:none;background:transparent;color:var(--dim);font-size:11px;width:100%;text-align:left;transition:all .12s;font-family:'Barlow',sans-serif;}
+.tbtn:hover{background:#ffffff08;color:var(--text);}
+.tbtn.active{background:#00e5ff12;color:var(--accent);border-left:2px solid var(--accent);padding-left:9px;}
+.ticon{font-size:14px;width:16px;text-align:center;}
+.div{height:1px;background:var(--border);margin:3px 0;}
+
+/* section rows */
+.sec-row{display:flex;align-items:center;justify-content:space-between;padding:4px 11px;}
+.sec-lbl{display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;}
+.sec-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sec-cnt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);}
+.sec-add{font-size:13px;cursor:pointer;color:var(--dim);padding:1px 4px;border-radius:2px;}
+.sec-add:hover{color:var(--accent);background:#00e5ff15;}
+
+/* formation list */
+#set-list{flex:1;overflow-y:auto;min-height:60px;}
+.set-item{display:flex;align-items:center;gap:5px;padding:4px 11px;cursor:pointer;font-size:10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.4px;color:var(--dim);transition:all .12s;border-left:2px solid transparent;}
+.set-item:hover{background:#ffffff06;color:var(--text);}
+.set-item.active{background:#00e5ff0d;color:var(--accent);border-left-color:var(--accent);}
+.set-item .si-dot{width:6px;height:6px;border-radius:50%;background:var(--dim2);flex-shrink:0;}
+.set-item.active .si-dot{background:var(--accent);}
+.set-item .si-cnt{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim2);}
+
+/* ═══ CANVAS WRAP ═══ */
+#canvas-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden;}
+#field-canvas{cursor:default;}
+#canvas-info{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);background:#00000085;padding:3px 10px;border-radius:var(--r);pointer-events:none;white-space:nowrap;}
+#ghost-label{position:absolute;font-family:'Share Tech Mono',monospace;font-size:10px;color:#ffffff;background:#00000090;padding:2px 6px;border-radius:2px;pointer-events:none;display:none;z-index:10;}
+#stride-overlay{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;}
+.stride-badge{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:var(--r);background:var(--panel);border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:all .12s;}
+.stride-badge.active{border-color:var(--accent4);color:var(--accent4);background:#ffd60015;}
+
+/* ═══ RIGHT PANEL ═══ */
+#right-panel{width:195px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.prop-row{padding:4px 11px;display:flex;flex-direction:column;gap:2px;}
+.prop-lbl{font-size:9px;color:var(--dim);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;}
+.prop-val{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);}
+.prop-inp{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;padding:3px 6px;border-radius:2px;width:100%;}
+.prop-inp:focus{outline:none;border-color:var(--accent);}
+.prop-btn{background:var(--panel2);border:1px solid var(--border);color:var(--dim);font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;padding:4px 0;border-radius:2px;cursor:pointer;width:100%;transition:all .12s;}
+.prop-btn:hover{border-color:var(--accent);color:var(--accent);}
+.prop-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px 11px;}
+
+/* ═══ TIMELINE ═══ */
+#timeline{height:82px;background:var(--surface);border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+#tl-top{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--border);}
+#tl-play{width:24px;height:24px;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#tl-play:hover{background:var(--accent);color:var(--bg);}
+#tl-scrub{flex:1;-webkit-appearance:none;height:3px;background:var(--border);border-radius:2px;cursor:pointer;}
+#tl-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--accent);}
+#tl-time{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);width:50px;text-align:right;flex-shrink:0;}
+#tl-count-display{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent4);min-width:50px;text-align:center;flex-shrink:0;}
+#tl-sets{display:flex;align-items:stretch;gap:2px;padding:4px 10px;overflow-x:auto;flex:1;align-items:center;}
+.tl-chip{height:26px;min-width:54px;background:var(--panel);border:1px solid var(--border);border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--dim);cursor:pointer;padding:0 7px;flex-shrink:0;transition:all .12s;position:relative;}
+.tl-chip:hover{border-color:var(--accent);color:var(--text);}
+.tl-chip.active{border-color:var(--accent);color:var(--accent);background:#00e5ff0f;}
+.tl-chip .chip-cnt{font-size:8px;color:var(--dim2);margin-left:4px;}
+.tl-add{border-style:dashed;cursor:pointer;}
+.tl-add:hover{border-color:var(--accent3);color:var(--accent3);}
+
+/* ═══ LEGEND ═══ */
+#legend{position:absolute;top:8px;right:8px;background:#0a0c10cc;border:1px solid var(--border);border-radius:var(--r);padding:7px 11px;pointer-events:none;}
+.leg-row{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:.5px;}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* ═══ COORD TOOLTIP ═══ */
+#coord-tip{position:absolute;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text);background:#161b26ee;border:1px solid var(--border);padding:3px 8px;border-radius:var(--r);pointer-events:none;display:none;}
+
+/* ═══ MODALS ═══ */
+.overlay{display:none;position:fixed;inset:0;background:#00000095;align-items:center;justify-content:center;z-index:200;}
+.overlay.show{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--border2);border-radius:6px;padding:20px;width:320px;max-width:92vw;}
+.modal h3{font-family:'Barlow Condensed',sans-serif;font-size:16px;margin-bottom:12px;color:var(--accent);letter-spacing:1px;}
+.mf{margin-bottom:9px;}
+.mf label{display:block;font-size:9px;color:var(--dim);margin-bottom:2px;letter-spacing:1px;text-transform:uppercase;}
+.mf input,.mf select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Barlow',sans-serif;font-size:12px;padding:5px 8px;border-radius:var(--r);}
+.mf input:focus,.mf select:focus{outline:none;border-color:var(--accent);}
+.mbtns{display:flex;gap:7px;justify-content:flex-end;margin-top:12px;}
+
+/* ═══ SNACK ═══ */
+#snack{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--bg);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:6px 16px;border-radius:var(--r);opacity:0;transition:opacity .25s;pointer-events:none;z-index:300;}
+#snack.show{opacity:1;}
+
+/* ═══ SET COUNT INPUT ═══ */
+.set-count-row{display:flex;align-items:center;gap:5px;padding:3px 11px;}
+.set-count-row label{font-size:9px;color:var(--dim);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.set-count-inp{background:var(--bg);border:1px solid var(--border);color:var(--accent4);font-family:'Share Tech Mono',monospace;font-size:11px;padding:2px 5px;border-radius:2px;width:50px;}
+.set-count-inp:focus{outline:none;border-color:var(--accent4);}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">DRILL<span>BAND</span> <span style="font-size:10px;color:var(--dim);font-weight:400;letter-spacing:0">PRO</span></div>
+  <div class="sep"></div>
+  <div id="mode-tabs">
+    <div class="mode-tab active" onclick="setMode('2d')">2D EDIT</div>
+    <div class="mode-tab" onclick="setMode('anim')">ANIMATE</div>
+  </div>
+  <div class="sep"></div>
+  <button class="btn active" id="tool-select-btn" onclick="setTool('select')">↖ SELECT</button>
+  <button class="btn" id="tool-box-btn" onclick="setTool('box')">⬚ BOX</button>
+  <div class="sep"></div>
+  <button class="btn" onclick="addSet()">＋ SET</button>
+  <button class="btn red" onclick="deleteSelected()">🗑 DELETE</button>
+  <button class="btn" onclick="undo()">↩ UNDO</button>
+  <div class="sep"></div>
+  <button class="btn green" onclick="exportPNG()">⬇ PNG</button>
+  <button class="btn green" onclick="exportAllPNG()">⬇ ALL PNG</button>
+  <button class="btn green" onclick="exportCSV()">⬇ CSV</button>
+  <button class="btn yellow" onclick="saveProject()">💾 SAVE</button>
+  <button class="btn" onclick="loadProject()">📂 LOAD</button>
+  <input type="file" id="load-input" accept=".json" style="display:none" onchange="doLoad(event)">
+  <div style="flex:1"></div>
+  <div class="badge">นักดนตรี <span id="cnt-all">0</span> | Sets <span id="cnt-sets">1</span></div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- LEFT -->
+<div id="left-panel">
+  <div class="ptitle">เครื่องมือ</div>
+  <button class="tbtn active" id="tl-select" onclick="setTool('select')"><span class="ticon">↖</span>Select / Move</button>
+  <button class="tbtn" id="tl-box" onclick="setTool('box')"><span class="ticon">⬚</span>Box Select</button>
+  <div class="div"></div>
+
+  <div class="ptitle">เครื่องดนตรี</div>
+  <div class="sec-row">
+    <div class="sec-lbl"><div class="sec-dot" style="background:var(--tp)"></div>Trumpet</div>
+    <div style="display:flex;align-items:center;gap:5px;"><span class="sec-cnt" id="cnt-tp">0</span><span class="sec-add" onclick="openAdd('tp')" title="เพิ่ม">＋</span></div>
+  </div>
+  <div class="sec-row">
+    <div class="sec-lbl"><div class="sec-dot" style="background:var(--hn)"></div>Horn</div>
+    <div style="display:flex;align-items:center;gap:5px;"><span class="sec-cnt" id="cnt-hn">0</span><span class="sec-add" onclick="openAdd('hn')" title="เพิ่ม">＋</span></div>
+  </div>
+  <div class="sec-row">
+    <div class="sec-lbl"><div class="sec-dot" style="background:var(--tbn)"></div>Trombone</div>
+    <div style="display:flex;align-items:center;gap:5px;"><span class="sec-cnt" id="cnt-tbn">0</span><span class="sec-add" onclick="openAdd('tbn')" title="เพิ่ม">＋</span></div>
+  </div>
+  <div class="sec-row">
+    <div class="sec-lbl"><div class="sec-dot" style="background:var(--eu)"></div>Euphonium</div>
+    <div style="display:flex;align-items:center;gap:5px;"><span class="sec-cnt" id="cnt-eu">0</span><span class="sec-add" onclick="openAdd('eu')" title="เพิ่ม">＋</span></div>
+  </div>
+  <div class="sec-row">
+    <div class="sec-lbl"><div class="sec-dot" style="background:var(--tu)"></div>Tuba</div>
+    <div style="display:flex;align-items:center;gap:5px;"><span class="sec-cnt" id="cnt-tu">0</span><span class="sec-add" onclick="openAdd('tu')" title="เพิ่ม">＋</span></div>
+  </div>
+  <div style="padding:5px 11px;">
+    <button class="btn" style="width:100%;font-size:10px;" onclick="openAdd(null)">＋ เพิ่มหลายคน</button>
+  </div>
+  <div class="div"></div>
+
+  <div class="ptitle">Sets / Formations</div>
+  <div id="set-list"></div>
+  <div style="padding:5px 11px;">
+    <button class="btn" style="width:100%;font-size:10px;" onclick="addSet()">＋ เพิ่ม SET</button>
+  </div>
+  <div class="div"></div>
+
+  <div class="ptitle">Field & Grid</div>
+  <div class="prop-row">
+    <div class="prop-lbl">Grid</div>
+    <select class="prop-inp" id="grid-mode" onchange="redrawAll()">
+      <option value="step">ทุก 1 ก้าว</option>
+      <option value="8">ทุก 8 ก้าว</option>
+      <option value="none">ไม่มี</option>
+    </select>
+  </div>
+  <div class="prop-row">
+    <div class="prop-lbl">Snap</div>
+    <select class="prop-inp" id="snap-mode">
+      <option value="1">1 ก้าว</option>
+      <option value="0.5">½ ก้าว</option>
+      <option value="0.25">¼ ก้าว</option>
+      <option value="0">อิสระ</option>
+    </select>
+  </div>
+  <div class="prop-row" style="margin-top:2px;">
+    <div class="prop-lbl" style="font-size:8px;line-height:1.6;color:var(--dim2);">
+      1 ก้าว = 5/8 หลา = 0.625 yd<br>
+      สนาม 15×15 yd = 24×24 ก้าว<br>
+      8 ก้าว = 5 หลา (มาตรฐาน)
+    </div>
+  </div>
+  <div class="div"></div>
+
+  <div class="ptitle">Stride (ก้าวต่อ 5 หลา)</div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;padding:4px 11px 8px;">
+    <div class="stride-badge active" id="stride-8" onclick="setStride(8)">8:5</div>
+    <div class="stride-badge" id="stride-12" onclick="setStride(12)">12:5</div>
+    <div class="stride-badge" id="stride-16" onclick="setStride(16)">16:5</div>
+    <div class="stride-badge" id="stride-6" onclick="setStride(6)">6:5</div>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div id="canvas-wrap">
+  <canvas id="field-canvas"></canvas>
+  <div id="legend">
+    <div class="leg-row"><div class="leg-dot" style="background:var(--tp)"></div>Trumpet</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--hn)"></div>Horn</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--tbn)"></div>Trombone</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--eu)"></div>Euphonium</div>
+    <div class="leg-row"><div class="leg-dot" style="background:var(--tu)"></div>Tuba</div>
+  </div>
+  <div id="stride-overlay">
+    <div class="stride-badge active" style="font-size:10px;" id="easing-smooth" onclick="setEasing('smooth')">Smooth</div>
+    <div class="stride-badge" style="font-size:10px;" id="easing-linear" onclick="setEasing('linear')">Linear</div>
+    <div class="stride-badge" style="font-size:10px;" id="easing-ease-in" onclick="setEasing('ease-in')">Ease In</div>
+    <div class="stride-badge" style="font-size:10px;" id="easing-ease-out" onclick="setEasing('ease-out')">Ease Out</div>
+  </div>
+  <div id="ghost-label"></div>
+  <div id="coord-tip"></div>
+  <div id="canvas-info">S=Select · B=Box · Del=ลบ · Ctrl+Z=Undo · Scroll=Zoom · Arrow=Nudge 1ก้าว · Shift+Arrow=8ก้าว</div>
+</div>
+
+<!-- RIGHT -->
+<div id="right-panel">
+  <div class="ptitle">Properties</div>
+  <div id="props-area">
+    <div class="prop-row" style="color:var(--dim);font-size:10px;padding-top:12px;line-height:1.6;">คลิกเลือกนักดนตรี<br>เพื่อดูคุณสมบัติ</div>
+  </div>
+</div>
+</div>
+
+<!-- TIMELINE -->
+<div id="timeline">
+  <div id="tl-top">
+    <button id="tl-play" onclick="togglePlay()">▶</button>
+    <input type="range" id="tl-scrub" min="0" max="1000" value="0" oninput="scrubTo(this.value)">
+    <div id="tl-count-display">Count 0</div>
+    <div id="tl-time">0.0s</div>
+    <span style="font-size:9px;color:var(--dim);margin-left:4px;">BPM</span>
+    <input type="number" id="bpm-inp" value="120" min="40" max="300" style="width:46px;background:var(--bg);border:1px solid var(--border);color:var(--accent4);font-family:'Share Tech Mono',monospace;font-size:10px;padding:2px 4px;border-radius:2px;" onchange="updateBPM()">
+    <span style="font-size:9px;color:var(--dim);">Speed</span>
+    <select id="anim-speed" style="background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:9px;padding:2px 3px;border-radius:2px;">
+      <option value="2">½×</option>
+      <option value="1" selected>1×</option>
+      <option value="0.5">2×</option>
+    </select>
+  </div>
+  <div id="tl-sets"></div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="add-overlay">
+  <div class="modal">
+    <h3 id="add-title">＋ เพิ่มนักดนตรี</h3>
+    <div class="mf">
+      <label>เครื่องดนตรี</label>
+      <select id="m-sec">
+        <option value="tp">Trumpet</option>
+        <option value="hn">Horn</option>
+        <option value="tbn">Trombone</option>
+        <option value="eu">Euphonium</option>
+        <option value="tu">Tuba</option>
+      </select>
+    </div>
+    <div class="mf">
+      <label>จำนวน</label>
+      <input type="number" id="m-cnt" value="1" min="1" max="50">
+    </div>
+    <div class="mf">
+      <label>ชื่อกำหนดเอง (ไม่บังคับ — ถ้าเว้นว่างใช้ Tp1, Tp2…)</label>
+      <input type="text" id="m-name" placeholder="เช่น Solo, Lead">
+    </div>
+    <div class="mf">
+      <label>ตำแหน่งเริ่มต้น X (ก้าว, 0-24)</label>
+      <input type="number" id="m-sx" value="0" min="0" max="24" step="1">
+    </div>
+    <div class="mf">
+      <label>ตำแหน่งเริ่มต้น Y (ก้าว, 0-24)</label>
+      <input type="number" id="m-sy" value="12" min="0" max="24" step="1">
+    </div>
+    <div class="mf">
+      <label>ระยะห่างระหว่างคน (ก้าว)</label>
+      <input type="number" id="m-gap" value="2" min="0" max="8" step="0.5">
+    </div>
+    <div class="mf">
+      <label>เรียงแนว</label>
+      <select id="m-dir">
+        <option value="h">แนวนอน (→)</option>
+        <option value="v">แนวตั้ง (↓)</option>
+        <option value="diag">แนวเฉียง (↘)</option>
+      </select>
+    </div>
+    <div class="mbtns">
+      <button class="btn" onclick="closeAdd()">ยกเลิก</button>
+      <button class="btn active" onclick="confirmAdd()">เพิ่ม</button>
+    </div>
+  </div>
+</div>
+
+<!-- SET PROPS MODAL -->
+<div class="overlay" id="set-overlay">
+  <div class="modal">
+    <h3>✏️ ตั้งค่า Set</h3>
+    <div class="mf">
+      <label>ชื่อ Set</label>
+      <input type="text" id="set-name-inp" placeholder="เช่น Opener, Ballad">
+    </div>
+    <div class="mf">
+      <label>จำนวน Counts</label>
+      <input type="number" id="set-counts-inp" value="16" min="1" max="256">
+    </div>
+    <div class="mbtns">
+      <button class="btn" onclick="closeSetModal()">ยกเลิก</button>
+      <button class="btn active" onclick="confirmSetEdit()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="snack"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════════
+const STEP      = 5/8;          // 1 step = 0.625 yards
+const FIELD_W   = 15;           // yards
+const FIELD_H   = 15;           // yards
+const STEPS_W   = 24;           // steps across
+const STEPS_H   = 24;           // steps tall
+const SECTIONS  = {
+  tp:  { label:'Trumpet',   prefix:'Tp',  color:'#ff4444' },
+  hn:  { label:'Horn',      prefix:'Hn',  color:'#ff9900' },
+  tbn: { label:'Trombone',  prefix:'Tbn', color:'#ffee00' },
+  eu:  { label:'Euphonium', prefix:'Eu',  color:'#00e5ff' },
+  tu:  { label:'Tuba',      prefix:'Tu',  color:'#cc44ff' },
+};
+// Easing library
+const EASING = {
+  linear:   t => t,
+  smooth:   t => t*t*(3-2*t),          // smoothstep
+  'ease-in':  t => t*t*t,
+  'ease-out': t => 1-(1-t)**3,
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STATE  (Zustand-like single object)
+// ═══════════════════════════════════════════════════════════
+let APP = {
+  tool:     'select',
+  mode:     '2d',
+  stride:   8,
+  easing:   'smooth',
+  bpm:      120,
+
+  musicians: [],          // [{id,sec,name,color}]
+  secCounters: {tp:0,hn:0,tbn:0,eu:0,tu:0},
+
+  // Sets (Formations) — each has counts & positions map
+  sets: [{
+    id: 1,
+    name: 'SET 1',
+    counts: 16,
+    positions: {}   // { musicianId: {sx,sy} }  — step coordinates
+  }],
+  currentSet: 0,
+
+  // Selection
+  selected: new Set(),
+
+  // Drag
+  dragging: false,
+  dragOffsets: {},
+
+  // Box select
+  boxA: null, boxB: null,
+
+  // History (diff-based undo stack)
+  history: [],
+
+  // Animation
+  playing:   false,
+  animTime:  0,    // in counts
+  animRAF:   null,
+
+  // Viewport
+  ppy:  18,    // pixels per yard
+  ox:   0,
+  oy:   0,
+
+  // Mouse
+  mouseSteps: {sx:0, sy:0},
+};
+
+// ═══════════════════════════════════════════════════════════
+//  CANVAS
+// ═══════════════════════════════════════════════════════════
+const canvas = document.getElementById('field-canvas');
+const ctx    = canvas.getContext('2d');
+
+function initCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width  = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  calcLayout();
+  redrawAll();
+}
+function calcLayout() {
+  APP.ox = (canvas.width  - FIELD_W * APP.ppy) / 2;
+  APP.oy = (canvas.height - FIELD_H * APP.ppy) / 2;
+}
+window.addEventListener('resize', initCanvas);
+
+// coordinate helpers (step ↔ canvas)
+const sppy = () => STEP * APP.ppy;   // pixels per step
+function s2c(sx, sy) { return { x: APP.ox + sx * sppy(), y: APP.oy + sy * sppy() }; }
+function c2s(cx, cy) { return { sx: (cx - APP.ox) / sppy(), sy: (cy - APP.oy) / sppy() }; }
+function clampStep(v, axis) { return Math.max(0, Math.min(axis==='x'?STEPS_W:STEPS_H, v)); }
+function snapVal(v) {
+  const s = parseFloat(document.getElementById('snap-mode').value);
+  if (s === 0) return v;
+  return Math.round(v / s) * s;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAW FIELD
+// ═══════════════════════════════════════════════════════════
+function drawField() {
+  const { ox, oy } = APP;
+  const sp = sppy();
+  const pw = STEPS_W * sp, ph = STEPS_H * sp;
+
+  // background
+  ctx.fillStyle = '#131f13';
+  ctx.fillRect(ox, oy, pw, ph);
+
+  const gm = document.getElementById('grid-mode').value;
+
+  if (gm !== 'none') {
+    // thin lines every step
+    ctx.strokeStyle = '#1c2e1c';
+    ctx.lineWidth = 0.5;
+    for (let s = 0; s <= STEPS_W; s++) {
+      const px = ox + s*sp;
+      ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,oy+ph); ctx.stroke();
+    }
+    for (let s = 0; s <= STEPS_H; s++) {
+      const py = oy + s*sp;
+      ctx.beginPath(); ctx.moveTo(ox,py); ctx.lineTo(ox+pw,py); ctx.stroke();
+    }
+
+    // medium lines every 4 steps (half phrase)
+    ctx.strokeStyle = '#253525';
+    ctx.lineWidth = 0.8;
+    for (let s = 0; s <= STEPS_W; s+=4) {
+      const px = ox + s*sp;
+      ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,oy+ph); ctx.stroke();
+    }
+    for (let s = 0; s <= STEPS_H; s+=4) {
+      const py = oy + s*sp;
+      ctx.beginPath(); ctx.moveTo(ox,py); ctx.lineTo(ox+pw,py); ctx.stroke();
+    }
+
+    // bold lines every 8 steps (= 5 yards)
+    ctx.strokeStyle = '#3a6a3a';
+    ctx.lineWidth = 1.2;
+    for (let s = 0; s <= STEPS_W; s+=8) {
+      const px = ox + s*sp;
+      ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,oy+ph); ctx.stroke();
+    }
+    for (let s = 0; s <= STEPS_H; s+=8) {
+      const py = oy + s*sp;
+      ctx.beginPath(); ctx.moveTo(ox,py); ctx.lineTo(ox+pw,py); ctx.stroke();
+    }
+  }
+
+  // step labels top (every 8 steps)
+  ctx.fillStyle = '#5a9a5a';
+  ctx.font = `bold ${Math.max(8,sp*0.6)}px 'Share Tech Mono',monospace`;
+  ctx.textAlign = 'center';
+  for (let s = 0; s <= STEPS_W; s+=8) {
+    ctx.fillText(s, ox+s*sp, oy-5);
+  }
+  // yard sub-labels
+  ctx.fillStyle = '#3a5a3a';
+  ctx.font = `${Math.max(7,sp*0.4)}px 'Share Tech Mono',monospace`;
+  for (let s = 0; s <= STEPS_W; s+=8) {
+    ctx.fillText((s*STEP)+'yd', ox+s*sp, oy-5-Math.max(8,sp*0.6)-1);
+  }
+  // step labels left
+  ctx.fillStyle = '#5a9a5a';
+  ctx.font = `bold ${Math.max(8,sp*0.6)}px 'Share Tech Mono',monospace`;
+  ctx.textAlign = 'right';
+  for (let s = 0; s <= STEPS_H; s+=8) {
+    ctx.fillText(s, ox-5, oy+s*sp+4);
+  }
+
+  // center cross (bright)
+  ctx.strokeStyle = '#5aaa5a';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6,4]);
+  const cxp = ox + (STEPS_W/2)*sp, cyp = oy + (STEPS_H/2)*sp;
+  ctx.beginPath(); ctx.moveTo(cxp,oy); ctx.lineTo(cxp,oy+ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,cyp); ctx.lineTo(ox+pw,cyp); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // CENTER label
+  ctx.fillStyle = '#5aaa5a';
+  ctx.font = `bold ${Math.max(8,sp*0.5)}px 'Barlow Condensed',sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('CENTER', cxp, oy+11);
+
+  // hash marks on center line (every step, horizontal)
+  ctx.strokeStyle = '#3a6a3a';
+  ctx.lineWidth = 1;
+  for (let s = 0; s <= STEPS_W; s++) {
+    const px = ox+s*sp;
+    ctx.beginPath(); ctx.moveTo(px, cyp-3); ctx.lineTo(px, cyp+3); ctx.stroke();
+  }
+
+  // border
+  ctx.strokeStyle = '#7acc7a';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(ox, oy, pw, ph);
+
+  // corner info
+  ctx.fillStyle = '#3a5a3a';
+  ctx.font = `${Math.max(7,sp*0.38)}px 'Share Tech Mono',monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillText('(0,0)', ox+2, oy+10);
+  ctx.textAlign = 'right';
+  ctx.fillText(`(${STEPS_W},${STEPS_H}) ก้าว`, ox+pw-2, oy+ph-3);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAW MUSICIANS
+// ═══════════════════════════════════════════════════════════
+function drawMusicians(overridePositions) {
+  const set  = APP.sets[APP.currentSet];
+  const pos  = overridePositions || set.positions;
+  const sp   = sppy();
+  const r    = Math.max(6, sp * 0.44);
+
+  APP.musicians.forEach(m => {
+    const p = pos[m.id];
+    if (!p) return;
+    const { x, y } = s2c(p.sx, p.sy);
+    const sel = APP.selected.has(m.id);
+
+    // Draw trail line during animation
+    if (overridePositions && overridePositions._trailFrom) {
+      const pA = overridePositions._trailFrom[m.id];
+      if (pA) {
+        const cA = s2c(pA.sx, pA.sy);
+        ctx.beginPath(); ctx.moveTo(cA.x,cA.y); ctx.lineTo(x,y);
+        ctx.strokeStyle = m.color+'45'; ctx.lineWidth=1.2; ctx.stroke();
+      }
+    }
+
+    // Glow for selected
+    if (sel) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 10; }
+
+    // Body circle
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = sel ? '#ffffff' : m.color;
+    ctx.fill();
+    ctx.strokeStyle = sel ? m.color : '#00000055';
+    ctx.lineWidth = sel ? 2 : 1;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Label
+    ctx.fillStyle = sel ? '#111' : '#000000e0';
+    ctx.font = `bold ${Math.max(6,r*0.72)}px 'Share Tech Mono',monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(m.name.slice(0,4), x, y);
+    ctx.textBaseline = 'alphabetic';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAW BOX
+// ═══════════════════════════════════════════════════════════
+function drawBox() {
+  const {boxA:a,boxB:b} = APP;
+  if (!a||!b) return;
+  const x=Math.min(a.x,b.x), y=Math.min(a.y,b.y), w=Math.abs(b.x-a.x), h=Math.abs(b.y-a.y);
+  ctx.strokeStyle='#00e5ff'; ctx.lineWidth=1;
+  ctx.setLineDash([4,3]);
+  ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle='#00e5ff12';
+  ctx.fillRect(x,y,w,h);
+  ctx.setLineDash([]);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAW GHOST (12-direction snap preview)
+// ═══════════════════════════════════════════════════════════
+function drawGhostMarker(cx, cy) {
+  if (APP.selected.size === 0) return;
+  const set   = APP.sets[APP.currentSet];
+  const sp    = sppy();
+  const r     = Math.max(6, sp*0.44);
+  const fp    = c2s(cx, cy);
+  const snap  = parseFloat(document.getElementById('snap-mode').value) || 1;
+
+  APP.selected.forEach(id => {
+    const off = APP.dragOffsets[id] || {dsx:0,dsy:0};
+    const nsx = clampStep(snapVal(fp.sx + off.dsx), 'x');
+    const nsy = clampStep(snapVal(fp.sy + off.dsy), 'y');
+    const {x,y} = s2c(nsx, nsy);
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.strokeStyle='#ffffff60'; ctx.lineWidth=1;
+    ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+
+    // arrow from current pos
+    const cur = set.positions[id];
+    if (cur) {
+      const cc = s2c(cur.sx, cur.sy);
+      ctx.beginPath(); ctx.moveTo(cc.x,cc.y); ctx.lineTo(x,y);
+      ctx.strokeStyle='#ffffff25'; ctx.lineWidth=0.8; ctx.stroke();
+      // distance label
+      const dst = Math.round(Math.hypot(nsx-cur.sx, nsy-cur.sy)*10)/10;
+      if (dst > 0 && APP.selected.size === 1) {
+        const gl = document.getElementById('ghost-label');
+        gl.style.display = 'block';
+        gl.style.left = (x+12)+'px';
+        gl.style.top  = (y-10)+'px';
+        gl.textContent = `${dst} ก้าว`;
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  REDRAW ALL
+// ═══════════════════════════════════════════════════════════
+function redrawAll() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawField();
+  if (APP.boxA && APP.boxB) drawBox();
+  drawMusicians();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HIT TEST
+// ═══════════════════════════════════════════════════════════
+function hitTest(cx, cy) {
+  const set = APP.sets[APP.currentSet];
+  const r   = Math.max(6, sppy()*0.48);
+  for (let i = APP.musicians.length-1; i >= 0; i--) {
+    const m = APP.musicians[i];
+    const p = set.positions[m.id];
+    if (!p) continue;
+    const {x,y} = s2c(p.sx, p.sy);
+    if (Math.hypot(cx-x, cy-y) < r+2) return m;
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MOUSE EVENTS
+// ═══════════════════════════════════════════════════════════
+let mouseDown = false;
+
+canvas.addEventListener('mousedown', e => {
+  const {offsetX:cx, offsetY:cy} = e;
+  mouseDown = true;
+  document.getElementById('ghost-label').style.display = 'none';
+
+  const hit = hitTest(cx, cy);
+
+  if (APP.tool === 'select') {
+    if (hit) {
+      if (e.shiftKey) {
+        APP.selected.has(hit.id) ? APP.selected.delete(hit.id) : APP.selected.add(hit.id);
+      } else {
+        if (!APP.selected.has(hit.id)) APP.selected = new Set([hit.id]);
+      }
+      APP.dragging = true;
+      APP.dragOffsets = {};
+      const fp  = c2s(cx,cy);
+      const set = APP.sets[APP.currentSet];
+      APP.selected.forEach(id => {
+        const p = set.positions[id];
+        if (p) APP.dragOffsets[id] = { dsx: p.sx - fp.sx, dsy: p.sy - fp.sy };
+      });
+    } else {
+      if (!e.shiftKey) APP.selected.clear();
+      APP.boxA = {x:cx,y:cy}; APP.boxB = {x:cx,y:cy};
+    }
+  } else if (APP.tool === 'box') {
+    APP.boxA = {x:cx,y:cy}; APP.boxB = {x:cx,y:cy};
+  }
+  updateProps(); redrawAll();
+});
+
+canvas.addEventListener('mousemove', e => {
+  const {offsetX:cx, offsetY:cy} = e;
+  // coord tooltip
+  const fp = c2s(cx,cy);
+  const tip = document.getElementById('coord-tip');
+  if (fp.sx >= 0 && fp.sx <= STEPS_W && fp.sy >= 0 && fp.sy <= STEPS_H) {
+    tip.style.display = 'block';
+    tip.style.left = (cx+14)+'px';
+    tip.style.top  = (cy+8)+'px';
+    tip.textContent = `(${Math.round(fp.sx*10)/10}, ${Math.round(fp.sy*10)/10}) ก้าว`;
+  } else { tip.style.display='none'; }
+
+  if (!mouseDown) return;
+
+  if (APP.dragging && APP.tool === 'select' && APP.selected.size) {
+    saveHistory();
+    const set = APP.sets[APP.currentSet];
+    const fp2 = c2s(cx,cy);
+    APP.selected.forEach(id => {
+      const off = APP.dragOffsets[id]||{dsx:0,dsy:0};
+      if (!set.positions[id]) set.positions[id]={sx:0,sy:0};
+      set.positions[id].sx = clampStep(snapVal(fp2.sx + off.dsx),'x');
+      set.positions[id].sy = clampStep(snapVal(fp2.sy + off.dsy),'y');
+    });
+    redrawAll(); drawGhostMarker(cx,cy); updateProps(); return;
+  }
+  if (APP.boxA) { APP.boxB = {x:cx,y:cy}; redrawAll(); }
+});
+
+canvas.addEventListener('mouseup', e => {
+  mouseDown = false;
+  document.getElementById('ghost-label').style.display = 'none';
+  if (APP.boxA && APP.boxB) {
+    const x1=Math.min(APP.boxA.x,APP.boxB.x), x2=Math.max(APP.boxA.x,APP.boxB.x);
+    const y1=Math.min(APP.boxA.y,APP.boxB.y), y2=Math.max(APP.boxA.y,APP.boxB.y);
+    if (x2-x1 > 5 || y2-y1 > 5) {
+      const set = APP.sets[APP.currentSet];
+      if (!e.shiftKey) APP.selected.clear();
+      APP.musicians.forEach(m => {
+        const p = set.positions[m.id]; if(!p) return;
+        const {x,y} = s2c(p.sx,p.sy);
+        if (x>=x1&&x<=x2&&y>=y1&&y<=y2) APP.selected.add(m.id);
+      });
+    }
+    APP.boxA=null; APP.boxB=null; updateProps();
+  }
+  APP.dragging=false; redrawAll();
+});
+
+canvas.addEventListener('mouseleave', () => {
+  document.getElementById('coord-tip').style.display='none';
+  document.getElementById('ghost-label').style.display='none';
+});
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  APP.ppy = Math.max(10, Math.min(80, APP.ppy - e.deltaY*0.06));
+  calcLayout(); redrawAll();
+}, {passive:false});
+
+// double-click to open set edit
+canvas.addEventListener('dblclick', e => {
+  if (!hitTest(e.offsetX, e.offsetY)) return;
+});
+
+// ═══════════════════════════════════════════════════════════
+//  TOOLS & MODE
+// ═══════════════════════════════════════════════════════════
+function setTool(t) {
+  APP.tool = t;
+  ['select','box'].forEach(n=>{
+    document.getElementById('tl-'+n)?.classList.toggle('active',n===t);
+    document.getElementById('tool-'+n+'-btn')?.classList.toggle('active',n===t);
+  });
+  canvas.style.cursor = t==='box'?'crosshair':'default';
+}
+function setMode(m) {
+  APP.mode = m;
+  document.querySelectorAll('.mode-tab').forEach(el=>el.classList.remove('active'));
+  document.querySelector(`.mode-tab[onclick="setMode('${m}')"]`)?.classList.add('active');
+}
+function setStride(n) {
+  APP.stride = n;
+  document.querySelectorAll('.stride-badge[id^="stride"]').forEach(el=>el.classList.remove('active'));
+  document.getElementById('stride-'+n)?.classList.add('active');
+  snack(`Stride: ${n}:5 (${(5/n*12*2.54).toFixed(1)} cm/ก้าว)`);
+}
+function setEasing(e) {
+  APP.easing = e;
+  document.querySelectorAll('.stride-badge[id^="easing"]').forEach(el=>el.classList.remove('active'));
+  document.getElementById('easing-'+e)?.classList.add('active');
+}
+function updateBPM() {
+  APP.bpm = parseInt(document.getElementById('bpm-inp').value)||120;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADD MUSICIANS
+// ═══════════════════════════════════════════════════════════
+function openAdd(sec) {
+  if (sec) document.getElementById('m-sec').value = sec;
+  document.getElementById('add-overlay').classList.add('show');
+  document.getElementById('m-cnt').focus();
+}
+function closeAdd() { document.getElementById('add-overlay').classList.remove('show'); }
+
+function confirmAdd() {
+  const sec  = document.getElementById('m-sec').value;
+  const cnt  = Math.max(1,parseInt(document.getElementById('m-cnt').value)||1);
+  const name = document.getElementById('m-name').value.trim();
+  const sx0  = parseFloat(document.getElementById('m-sx').value)||0;
+  const sy0  = parseFloat(document.getElementById('m-sy').value)||12;
+  const gap  = parseFloat(document.getElementById('m-gap').value)||2;
+  const dir  = document.getElementById('m-dir').value;
+  const cfg  = SECTIONS[sec];
+
+  saveHistory();
+  const existing = APP.musicians.filter(m=>m.sec===sec).length;
+  const set = APP.sets[APP.currentSet];
+
+  for (let i=0;i<cnt;i++) {
+    const id = `${sec}_${Date.now()}_${i}`;
+    const mname = (name && cnt===1) ? name : cfg.prefix+(existing+i+1);
+    APP.musicians.push({id, sec, name:mname, color:cfg.color});
+
+    let sx=sx0, sy=sy0;
+    if (dir==='h') sx = Math.min(STEPS_W, sx0 + i*gap);
+    else if (dir==='v') sy = Math.min(STEPS_H, sy0 + i*gap);
+    else { sx = Math.min(STEPS_W, sx0+i*gap); sy = Math.min(STEPS_H, sy0+i*gap); }
+
+    set.positions[id] = {sx, sy};
+    // Copy to other sets
+    APP.sets.forEach((s,si)=>{ if(si!==APP.currentSet && !s.positions[id]) s.positions[id]={sx,sy}; });
+  }
+  closeAdd();
+  document.getElementById('m-name').value='';
+  document.getElementById('m-cnt').value=1;
+  updateSectionCounts(); updateCounts(); redrawAll();
+  snack(`เพิ่ม ${cfg.label} ${cnt} คน`);
+}
+
+function updateSectionCounts() {
+  Object.keys(SECTIONS).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el) el.textContent=APP.musicians.filter(m=>m.sec===k).length;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SETS (FORMATIONS)
+// ═══════════════════════════════════════════════════════════
+let editingSetIdx = null;
+
+function addSet() {
+  saveHistory();
+  const n = APP.sets.length+1;
+  const curPos = APP.sets[APP.currentSet].positions;
+  const newPos = {};
+  Object.keys(curPos).forEach(k=>newPos[k]={...curPos[k]});
+  APP.sets.push({id:n, name:'SET '+n, counts:16, positions:newPos});
+  APP.currentSet = APP.sets.length-1;
+  updateSetUI(); redrawAll();
+  snack('เพิ่ม SET '+n);
+}
+
+function switchSet(i) { APP.currentSet=i; updateSetUI(); redrawAll(); updateProps(); }
+
+function openSetModal(i) {
+  editingSetIdx = i;
+  document.getElementById('set-name-inp').value  = APP.sets[i].name;
+  document.getElementById('set-counts-inp').value= APP.sets[i].counts;
+  document.getElementById('set-overlay').classList.add('show');
+}
+function closeSetModal() { document.getElementById('set-overlay').classList.remove('show'); }
+function confirmSetEdit() {
+  if (editingSetIdx === null) return;
+  APP.sets[editingSetIdx].name   = document.getElementById('set-name-inp').value || APP.sets[editingSetIdx].name;
+  APP.sets[editingSetIdx].counts = parseInt(document.getElementById('set-counts-inp').value)||16;
+  closeSetModal(); updateSetUI(); redrawAll();
+}
+
+function updateSetUI() {
+  const list = document.getElementById('set-list');
+  const tl   = document.getElementById('tl-sets');
+  list.innerHTML=''; tl.innerHTML='';
+
+  APP.sets.forEach((s,i)=>{
+    // sidebar
+    const div=document.createElement('div');
+    div.className='set-item'+(i===APP.currentSet?' active':'');
+    div.innerHTML=`<div class="si-dot"></div>${s.name}<span class="si-cnt">${s.counts}ct</span>`;
+    div.onclick=()=>switchSet(i);
+    div.ondblclick=()=>openSetModal(i);
+    list.appendChild(div);
+
+    // timeline chip
+    const chip=document.createElement('div');
+    chip.className='tl-chip'+(i===APP.currentSet?' active':'');
+    chip.innerHTML=`${s.name}<span class="chip-cnt">${s.counts}ct</span>`;
+    chip.onclick=()=>switchSet(i);
+    chip.ondblclick=()=>openSetModal(i);
+    tl.appendChild(chip);
+  });
+
+  const addChip=document.createElement('div');
+  addChip.className='tl-chip tl-add';
+  addChip.textContent='＋ SET';
+  addChip.onclick=addSet;
+  tl.appendChild(addChip);
+  updateCounts();
+}
+updateSetUI();
+
+// ═══════════════════════════════════════════════════════════
+//  PROPS PANEL
+// ═══════════════════════════════════════════════════════════
+function updateProps() {
+  const area = document.getElementById('props-area');
+  const ids  = [...APP.selected];
+  if (!ids.length) {
+    // show set info
+    const s = APP.sets[APP.currentSet];
+    area.innerHTML = `
+      <div class="prop-row"><div class="prop-lbl">Set ปัจจุบัน</div><div class="prop-val">${s.name}</div></div>
+      <div class="prop-row"><div class="prop-lbl">Counts</div><div class="prop-val">${s.counts}</div></div>
+      <div class="prop-row" style="margin-top:4px;">
+        <button class="prop-btn" onclick="openSetModal(${APP.currentSet})">✏️ แก้ไข Set</button>
+      </div>
+      <div class="div" style="margin:6px 0;"></div>
+      <div class="prop-row" style="color:var(--dim);font-size:9px;line-height:1.6;">
+        คลิกเลือกนักดนตรี<br>เพื่อดูตำแหน่ง<br>ดับเบิลคลิก Set = ตั้งค่า
+      </div>`;
+    return;
+  }
+  if (ids.length === 1) {
+    const m   = APP.musicians.find(x=>x.id===ids[0]);
+    const set = APP.sets[APP.currentSet];
+    const p   = set.positions[m.id]||{sx:0,sy:0};
+    const cx  = p.sx - STEPS_W/2, cy = p.sy - STEPS_H/2;
+    area.innerHTML = `
+      <div class="prop-row">
+        <div class="prop-lbl">ชื่อ</div>
+        <input class="prop-inp" value="${m.name}" onchange="APP.musicians.find(x=>x.id==='${m.id}').name=this.value;redrawAll()">
+      </div>
+      <div class="prop-row">
+        <div class="prop-lbl">Section</div>
+        <div class="prop-val" style="color:${m.color}">${SECTIONS[m.sec].label}</div>
+      </div>
+      <div class="div" style="margin:4px 0;"></div>
+      <div class="prop-row"><div class="prop-lbl">ตำแหน่ง (ก้าว)</div></div>
+      <div class="prop-2col">
+        <div>
+          <div class="prop-lbl">X</div>
+          <input class="prop-inp" type="number" step="1" min="0" max="${STEPS_W}" value="${p.sx.toFixed(1)}" onchange="setPosStep('${m.id}','sx',this.value)">
+        </div>
+        <div>
+          <div class="prop-lbl">Y</div>
+          <input class="prop-inp" type="number" step="1" min="0" max="${STEPS_H}" value="${p.sy.toFixed(1)}" onchange="setPosStep('${m.id}','sy',this.value)">
+        </div>
+      </div>
+      <div class="prop-row">
+        <div class="prop-lbl">จากกลาง</div>
+        <div class="prop-val" style="font-size:10px;">${cx>=0?'+':''}${cx.toFixed(1)}, ${cy>=0?'+':''}${cy.toFixed(1)}</div>
+      </div>
+      <div class="prop-row">
+        <div class="prop-lbl">หลา</div>
+        <div class="prop-val" style="font-size:10px;">${(p.sx*STEP).toFixed(2)}, ${(p.sy*STEP).toFixed(2)}</div>
+      </div>
+      <div class="div" style="margin:6px 0;"></div>
+      <div class="prop-row"><button class="prop-btn red" onclick="deleteSelected()">🗑 ลบนักดนตรีคนนี้</button></div>
+    `;
+  } else {
+    area.innerHTML = `
+      <div class="prop-row"><div class="prop-val">${ids.length} คนที่เลือก</div></div>
+      <div class="div" style="margin:6px 0;"></div>
+      <div class="prop-row"><div class="prop-lbl">จัดตำแหน่ง</div></div>
+      <div class="prop-2col">
+        <button class="prop-btn" onclick="alignH()">⏸ แนวนอน</button>
+        <button class="prop-btn" onclick="alignV()">⏸ แนวตั้ง</button>
+      </div>
+      <div class="prop-2col" style="margin-top:4px;">
+        <button class="prop-btn" onclick="distributeH()">↔ กระจาย X</button>
+        <button class="prop-btn" onclick="distributeV()">↕ กระจาย Y</button>
+      </div>
+      <div class="prop-row" style="margin-top:6px;">
+        <div class="prop-lbl">ระยะห่าง (ก้าว)</div>
+        <input class="prop-inp" type="number" step="0.5" value="2" id="dist-gap-inp">
+      </div>
+      <div class="prop-2col" style="margin-top:2px;">
+        <button class="prop-btn" onclick="evenSpaceH()">↔ เว้น X</button>
+        <button class="prop-btn" onclick="evenSpaceV()">↕ เว้น Y</button>
+      </div>
+      <div class="div" style="margin:6px 0;"></div>
+      <div class="prop-row"><button class="prop-btn red" onclick="deleteSelected()">🗑 ลบทั้งหมด</button></div>
+    `;
+  }
+}
+
+function setPosStep(id, axis, v) {
+  saveHistory();
+  const set = APP.sets[APP.currentSet];
+  if (!set.positions[id]) set.positions[id]={sx:0,sy:0};
+  set.positions[id][axis] = clampStep(parseFloat(v)||0, axis==='sx'?'x':'y');
+  redrawAll(); updateProps();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ALIGN / DISTRIBUTE
+// ═══════════════════════════════════════════════════════════
+function alignH() {
+  saveHistory();
+  const set=APP.sets[APP.currentSet]; const ids=[...APP.selected];
+  const avg=ids.reduce((s,id)=>s+(set.positions[id]?.sy||0),0)/ids.length;
+  ids.forEach(id=>{if(set.positions[id])set.positions[id].sy=avg;});
+  redrawAll();
+}
+function alignV() {
+  saveHistory();
+  const set=APP.sets[APP.currentSet]; const ids=[...APP.selected];
+  const avg=ids.reduce((s,id)=>s+(set.positions[id]?.sx||0),0)/ids.length;
+  ids.forEach(id=>{if(set.positions[id])set.positions[id].sx=avg;});
+  redrawAll();
+}
+function distributeH() {
+  saveHistory();
+  const set=APP.sets[APP.currentSet];
+  const ids=[...APP.selected].sort((a,b)=>(set.positions[a]?.sx||0)-(set.positions[b]?.sx||0));
+  if(ids.length<2)return;
+  const x0=set.positions[ids[0]].sx, x1=set.positions[ids[ids.length-1]].sx;
+  ids.forEach((id,i)=>{if(set.positions[id])set.positions[id].sx=x0+(x1-x0)*i/(ids.length-1);});
+  redrawAll();
+}
+function distributeV() {
+  saveHistory();
+  const set=APP.sets[APP.currentSet];
+  const ids=[...APP.selected].sort((a,b)=>(set.positions[a]?.sy||0)-(set.positions[b]?.sy||0));
+  if(ids.length<2)return;
+  const y0=set.positions[ids[0]].sy, y1=set.positions[ids[ids.length-1]].sy;
+  ids.forEach((id,i)=>{if(set.positions[id])set.positions[id].sy=y0+(y1-y0)*i/(ids.length-1);});
+  redrawAll();
+}
+function evenSpaceH() {
+  saveHistory();
+  const gap=parseFloat(document.getElementById('dist-gap-inp')?.value)||2;
+  const set=APP.sets[APP.currentSet];
+  const ids=[...APP.selected].sort((a,b)=>(set.positions[a]?.sx||0)-(set.positions[b]?.sx||0));
+  ids.forEach((id,i)=>{if(set.positions[id])set.positions[id].sx=Math.min(STEPS_W,(set.positions[ids[0]]?.sx||0)+i*gap);});
+  redrawAll();
+}
+function evenSpaceV() {
+  saveHistory();
+  const gap=parseFloat(document.getElementById('dist-gap-inp')?.value)||2;
+  const set=APP.sets[APP.currentSet];
+  const ids=[...APP.selected].sort((a,b)=>(set.positions[a]?.sy||0)-(set.positions[b]?.sy||0));
+  ids.forEach((id,i)=>{if(set.positions[id])set.positions[id].sy=Math.min(STEPS_H,(set.positions[ids[0]]?.sy||0)+i*gap);});
+  redrawAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════════════════
+function deleteSelected() {
+  if(!APP.selected.size){snack('ไม่มีที่เลือก');return;}
+  saveHistory();
+  APP.musicians=APP.musicians.filter(m=>!APP.selected.has(m.id));
+  APP.sets.forEach(s=>APP.selected.forEach(id=>delete s.positions[id]));
+  APP.selected.clear();
+  updateProps();updateSectionCounts();updateCounts();redrawAll();snack('ลบแล้ว');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HISTORY (diff-based)
+// ═══════════════════════════════════════════════════════════
+let _saveLock = false;
+function saveHistory() {
+  if (_saveLock) return;
+  const snap={
+    musicians:JSON.parse(JSON.stringify(APP.musicians)),
+    sets:APP.sets.map(s=>({...s,positions:JSON.parse(JSON.stringify(s.positions))})),
+    currentSet:APP.currentSet,
+    secCounters:{...APP.secCounters},
+  };
+  APP.history.push(JSON.stringify(snap));
+  if(APP.history.length>80) APP.history.shift();
+}
+function undo() {
+  if(!APP.history.length){snack('ไม่มีประวัติ');return;}
+  _saveLock=true;
+  const snap=JSON.parse(APP.history.pop());
+  APP.musicians=snap.musicians;
+  APP.sets=snap.sets;
+  APP.currentSet=snap.currentSet;
+  APP.secCounters=snap.secCounters;
+  APP.selected.clear();
+  _saveLock=false;
+  updateSetUI();updateProps();updateSectionCounts();updateCounts();redrawAll();snack('Undo ✓');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANIMATION ENGINE  (Interpolation + Easing + Count-based)
+// ═══════════════════════════════════════════════════════════
+function togglePlay() {
+  APP.playing=!APP.playing;
+  document.getElementById('tl-play').textContent=APP.playing?'⏸':'▶';
+  if(APP.playing) animLoop();
+  else cancelAnimationFrame(APP.animRAF);
+}
+
+function totalCounts() { return APP.sets.reduce((s,set)=>s+set.counts,0); }
+
+function countToSetFrac(count) {
+  // returns {setIdx, frac} — which set we're in and how far through it
+  let acc=0;
+  for(let i=0;i<APP.sets.length;i++){
+    if(count<acc+APP.sets[i].counts) return {setIdx:i, frac:(count-acc)/APP.sets[i].counts};
+    acc+=APP.sets[i].counts;
+  }
+  return {setIdx:APP.sets.length-1, frac:1};
+}
+
+function getInterpolatedPositions(count) {
+  const {setIdx,frac}=countToSetFrac(count);
+  const setA=APP.sets[setIdx];
+  const setB=APP.sets[Math.min(setIdx+1,APP.sets.length-1)];
+  const easeFn=EASING[APP.easing]||EASING.smooth;
+  const t=easeFn(frac);
+  const out={};
+  const trailFrom={};
+  APP.musicians.forEach(m=>{
+    const pA=setA.positions[m.id]||{sx:12,sy:12};
+    const pB=setB.positions[m.id]||pA;
+    out[m.id]={sx:pA.sx+(pB.sx-pA.sx)*t, sy:pA.sy+(pB.sy-pA.sy)*t};
+    trailFrom[m.id]=pA;
+  });
+  out._trailFrom=trailFrom;
+  return out;
+}
+
+function animLoop() {
+  const speed=parseFloat(document.getElementById('anim-speed').value);
+  const bpm=APP.bpm;
+  const secPerCount=60/bpm;
+  const total=totalCounts();
+  if(total<1){togglePlay();return;}
+
+  APP.animTime += (1/60) * speed / secPerCount; // counts per frame
+  if(APP.animTime>=total) APP.animTime=0;
+
+  // update scrubber
+  document.getElementById('tl-scrub').value=(APP.animTime/total)*1000;
+  document.getElementById('tl-time').textContent=((APP.animTime*60/bpm)).toFixed(1)+'s';
+  document.getElementById('tl-count-display').textContent='Count '+(Math.floor(APP.animTime)+1);
+
+  // draw
+  const ipos=getInterpolatedPositions(APP.animTime);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawField();
+  drawMusicians(ipos);
+
+  APP.animRAF=requestAnimationFrame(animLoop);
+}
+
+function scrubTo(v) {
+  const total=totalCounts();
+  APP.animTime=(v/1000)*total;
+  document.getElementById('tl-time').textContent=((APP.animTime*60/APP.bpm)).toFixed(1)+'s';
+  document.getElementById('tl-count-display').textContent='Count '+(Math.floor(APP.animTime)+1);
+  if(total>1){
+    const ipos=getInterpolatedPositions(APP.animTime);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawField(); drawMusicians(ipos);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SAVE / LOAD / EXPORT
+// ═══════════════════════════════════════════════════════════
+function saveProject() {
+  const data={version:2,musicians:APP.musicians,sets:APP.sets,bpm:APP.bpm,stride:APP.stride};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.download='drill_project.json'; a.href=URL.createObjectURL(blob); a.click();
+  snack('บันทึกโปรเจกต์แล้ว ✓');
+}
+function loadProject() { document.getElementById('load-input').click(); }
+function doLoad(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      saveHistory();
+      APP.musicians=data.musicians||[];
+      APP.sets=data.sets||[{id:1,name:'SET 1',counts:16,positions:{}}];
+      APP.bpm=data.bpm||120;
+      APP.stride=data.stride||8;
+      APP.currentSet=0; APP.selected.clear();
+      document.getElementById('bpm-inp').value=APP.bpm;
+      updateSetUI();updateSectionCounts();updateCounts();redrawAll();
+      snack('โหลดโปรเจกต์แล้ว ✓');
+    }catch(err){snack('ไฟล์ไม่ถูกต้อง');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function exportPNG() {
+  const a=document.createElement('a');
+  a.download=`drill_${APP.sets[APP.currentSet].name.replace(/\s/g,'_')}.png`;
+  a.href=canvas.toDataURL('image/png'); a.click();
+  snack('Export PNG แล้ว');
+}
+
+function exportAllPNG() {
+  const orig=APP.currentSet;
+  APP.sets.forEach((s,i)=>{
+    APP.currentSet=i; redrawAll();
+    const a=document.createElement('a');
+    a.download=`drill_${s.name.replace(/\s/g,'_')}.png`;
+    a.href=canvas.toDataURL('image/png'); a.click();
+  });
+  APP.currentSet=orig; redrawAll();
+  snack('Export ทุก SET แล้ว');
+}
+
+function exportCSV() {
+  // header
+  const rows=['Set,Counts,Section,Name,X_step,Y_step,X_yard,Y_yard,X_from_center,Y_from_center'];
+  APP.sets.forEach(s=>{
+    APP.musicians.forEach(m=>{
+      const p=s.positions[m.id];
+      if(!p) return;
+      const cx=(p.sx-STEPS_W/2).toFixed(2), cy=(p.sy-STEPS_H/2).toFixed(2);
+      rows.push(`${s.name},${s.counts},${SECTIONS[m.sec].label},${m.name},${p.sx.toFixed(2)},${p.sy.toFixed(2)},${(p.sx*STEP).toFixed(3)},${(p.sy*STEP).toFixed(3)},${cx},${cy}`);
+    });
+  });
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.download='drill_data.csv';
+  a.href=URL.createObjectURL(blob); a.click();
+  snack('Export CSV แล้ว');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+
+  if(e.key==='Delete'||e.key==='Backspace') deleteSelected();
+  if(e.key==='Escape'){APP.selected.clear();updateProps();redrawAll();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='a'){e.preventDefault();APP.musicians.forEach(m=>APP.selected.add(m.id));updateProps();redrawAll();}
+  if(e.key==='s'&&!e.ctrlKey) setTool('select');
+  if(e.key==='b') setTool('box');
+  if(e.key==' '){e.preventDefault();togglePlay();}
+
+  // Arrow nudge
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&APP.selected.size){
+    e.preventDefault();
+    saveHistory();
+    const d = e.shiftKey ? 8 : 1;  // shift = 8 steps (= 5 yards)
+    const dx=e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0;
+    const dy=e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0;
+    const set=APP.sets[APP.currentSet];
+    APP.selected.forEach(id=>{
+      const p=set.positions[id]; if(!p)return;
+      p.sx=clampStep(p.sx+dx,'x');
+      p.sy=clampStep(p.sy+dy,'y');
+    });
+    redrawAll();updateProps();
+  }
+
+  // Tab = next set
+  if(e.key==='Tab'){
+    e.preventDefault();
+    APP.currentSet=(APP.currentSet+1)%APP.sets.length;
+    updateSetUI();redrawAll();updateProps();
+  }
+  // Shift+Tab = prev set
+  if(e.key==='Tab'&&e.shiftKey){
+    e.preventDefault();
+    APP.currentSet=(APP.currentSet-1+APP.sets.length)%APP.sets.length;
+    updateSetUI();redrawAll();updateProps();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  UTIL
+// ═══════════════════════════════════════════════════════════
+function updateCounts() {
+  document.getElementById('cnt-all').textContent=APP.musicians.length;
+  document.getElementById('cnt-sets').textContent=APP.sets.length;
+}
+function snack(msg) {
+  const el=document.getElementById('snack');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(snack._t);
+  snack._t=setTimeout(()=>el.classList.remove('show'),2400);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+initCanvas();
+updateProps();
+</script>
+</body>
+</html>
